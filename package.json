@@ -1,0 +1,13 @@
+{
+  "name": "gemini-cli-workflow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local block-based workflow studio that orchestrates headless Gemini CLI agents.",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "bin": { "gcw": "cli.js" },
+  "scripts": {
+    "start": "node server.js",
+    "workflow": "node cli.js"
+  }
+}

@@ -1,0 +1,5 @@
+node_modules/
+# Everything the app saves: workflows, runs, settings. It can hold API keys and private
+# text, and the example workflows are created again on first start.
+data/
+*.tmp

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemini CLI Workflow Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath d=%27M8 1l7 7-7 7-7-7z%27 fill=%27%233b62f0%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand"><span class="logo">◆</span> Workflow Studio</div>
+  <select id="wfSelect" title="Open a workflow"></select>
+  <button id="btnNew" title="Create a new workflow">New</button>
+  <button id="btnDup" title="Duplicate this workflow">Duplicate</button>
+  <button id="btnDel" class="danger-ghost" title="Delete this workflow">Delete</button>
+  <span id="saveState" class="save-state">Saved</span>
+  <span class="spacer"></span>
+  <button id="activeBadge" class="badge" hidden></button>
+  <button id="btnSchedules" title="Run workflows automatically on a timetable">⏱ Schedules</button>
+  <button id="btnAssistant" title="Open the Gemini assistant">✦ Assistant</button>
+  <button id="btnDocs" title="Documentation">? Docs</button>
+  <button id="btnTour" title="Take the guided tour again">Tutorial</button>
+  <button id="btnSettings" title="Gemini CLI status and settings"><span id="engineDot" class="dot"></span><span id="engineLabel">Engine</span></button>
+  <button id="btnCancel" class="danger" hidden title="Stop the run being viewed">■ Stop</button>
+  <button id="btnRun" class="primary" title="Start a new run. Works even while other runs are in progress.">▶ Run</button>
+</header>
+
+<main>
+  <aside id="palette">
+    <h3>Blocks</h3>
+    <div id="paletteList"></div>
+    <p class="hint">Click or drag a block onto the canvas. Drag from a block's right dot to another block to connect them. Blocks with no unfinished inputs run in parallel.</p>
+    <p class="hint"><kbd>Del</kbd> removes the selected block or connection. Scroll to zoom, drag the background to pan.</p>
+  </aside>
+  <div class="splitter v" data-panel="palette" title="Drag to resize · click the arrow to hide or show"><button class="split-btn" data-panel="palette" aria-label="Hide or show the Blocks panel"></button></div>
+
+  <section id="canvasWrap">
+    <div id="world">
+      <svg id="edges" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="nodes"></div>
+    </div>
+    <div id="zoomCtl">
+      <button id="zoomOut" title="Zoom out">−</button>
+      <button id="zoomFit" title="Fit to screen">Fit</button>
+      <button id="zoomIn" title="Zoom in">+</button>
+    </div>
+    <div id="emptyHint" hidden>This workflow has no blocks yet. Add one from the left.</div>
+  </section>
+
+  <div class="splitter v" data-panel="inspector" title="Drag to resize · click the arrow to hide or show"><button class="split-btn" data-panel="inspector" aria-label="Hide or show the settings panel"></button></div>
+  <aside id="inspector"></aside>
+</main>
+
+<div class="splitter h" data-panel="dock" title="Drag to resize the bottom panel"></div>
+<footer id="dock">
+  <nav id="dockTabs">
+    <button data-tab="run" class="on">Run</button>
+    <button data-tab="block">Block output</button>
+    <button data-tab="runs">Runs</button>
+    <button data-tab="trigger">Trigger</button>
+    <span class="spacer"></span>
+    <span id="runStatus"></span>
+    <button id="dockToggle" title="Hide or show the bottom panel">▾</button>
+  </nav>
+  <div id="dockBody">
+    <div class="tab" id="tab-run">
+      <div class="run-form">
+        <label>Input <span class="muted">— what the Input block emits</span>
+          <textarea id="runInput" rows="5" placeholder="Text to start the workflow with"></textarea>
+        </label>
+        <label>Variables <span class="muted">— KEY=value per line, used as {{vars.KEY}}</span>
+          <textarea id="runVars" rows="2" placeholder="language=English"></textarea>
+        </label>
+        <label>Engine
+          <select id="runEngine">
+            <option value="">Use setting</option>
+            <option value="gemini">Gemini CLI</option>
+            <option value="mock">Mock (no model called)</option>
+          </select>
+        </label>
+      </div>
+      <div id="runResult" class="result"></div>
+    </div>
+    <div class="tab" id="tab-block" hidden></div>
+    <div class="tab" id="tab-runs" hidden></div>
+    <div class="tab" id="tab-trigger" hidden></div>
+  </div>
+</footer>
+
+<section id="docs" hidden>
+  <header>
+    <b>Documentation</b>
+    <input id="docsSearch" type="text" placeholder="Search the docs…" spellcheck="false">
+    <span class="spacer"></span>
+    <button id="docsClose">Close ✕</button>
+  </header>
+  <div class="docs-body">
+    <nav id="docsNav"></nav>
+    <article id="docsPage"></article>
+  </div>
+</section>
+
+<!-- Gemini assistant: floating window -->
+<section id="assistant" class="asst" hidden aria-label="Gemini assistant">
+  <header class="asst-head">
+    <span class="asst-title">✦ Assistant</span>
+    <div class="asst-tabs" role="tablist"></div>
+    <button class="asst-icon" data-act="new" title="New conversation">+</button>
+    <button class="asst-icon" data-act="min" title="Minimize">–</button>
+  </header>
+  <div class="asst-msgs" aria-live="polite"></div>
+  <form class="asst-form">
+    <textarea rows="2" placeholder="Ask about the studio or describe a workflow to build…  (Enter to send, Shift+Enter for a new line)"></textarea>
+    <div class="asst-actions">
+      <span class="asst-ctx muted"></span>
+      <button type="button" class="danger small" data-act="stop" hidden>■ Stop</button>
+      <button type="submit" class="primary small" data-act="send">Send</button>
+    </div>
+  </form>
+</section>
+<button id="asstLauncher" class="asst-launcher" hidden title="Open the Gemini assistant">✦ Assistant <span class="asst-busy" hidden></span></button>
+
+<!-- Guided tour -->
+<div id="tour" hidden>
+  <div class="tour-block"></div>
+  <div class="tour-spot"></div>
+  <div class="tour-card" role="dialog" aria-live="polite">
+    <div class="tour-step"></div>
+    <h3 class="tour-title"></h3>
+    <div class="tour-text"></div>
+    <div class="tour-btns">
+      <button class="small" data-tour="skip">Skip tutorial</button>
+      <span class="spacer"></span>
+      <button class="small" data-tour="back">Back</button>
+      <button class="small primary" data-tour="next">Next</button>
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg"></dialog>
+<dialog id="confirmDlg" class="confirm"></dialog>
+<div id="toast" hidden></div>
+<script src="docs.js"></script>
+<script src="app.js"></script>
+<script src="panels.js"></script>
+<script src="assistant.js"></script>
+<script src="tour.js"></script>
+</body>
+</html>
