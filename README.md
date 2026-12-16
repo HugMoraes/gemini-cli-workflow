@@ -41,8 +41,9 @@ on them.
 ### Why this project exists
 
 This tool was vibe coded in three days, with [Claude Code](https://claude.com/claude-code)
-writing the code, to automate processes inside a company. It is shared for people in the same situation: their company has a contract
-with Google, and Gemini CLI is the only AI agent they have access to at work.
+writing the code, to automate processes inside a company. It is shared for people in the same
+situation: their company has a contract with Google, and Gemini CLI is the only AI agent they
+have access to at work.
 
 What that means for you:
 
@@ -55,6 +56,7 @@ What that means for you:
 ## Contents
 
 - [Read this first](#read-this-first)
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [Getting started](#getting-started)
 - [Triggering a saved workflow](#triggering-a-saved-workflow)
@@ -62,6 +64,35 @@ What that means for you:
 - [Project layout](#project-layout)
 - [Contributing](#contributing)
 - [License](#license)
+
+## Screenshots
+
+These show the example workflows that come with the studio, running on the mock engine, so the
+answers are simulated. The interface follows your system's light or dark mode.
+
+**Parallel agents.** Three reviewers read the same proposal at the same time, and a coordinator
+combines their findings.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-dark.png">
+  <img src="docs/images/editor-light.png" alt="The editor with the parallel review example: an input block feeds three reviewer agents, then a coordinator and a report. The selected agent shows its prompt on the right and its output at the bottom.">
+</picture>
+
+**One run per task.** A For each block splits a list and starts a separate run for each item,
+two at a time here.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/for-each-dark.png">
+  <img src="docs/images/for-each-light.png" alt="A run in progress: the For each block has finished 1 of 4 tasks, and the bottom panel lists the run started for each task.">
+</picture>
+
+**Schedules.** Workflows can start by themselves at a set time, at an interval or from a cron
+expression.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/schedules-dark.png">
+  <img src="docs/images/schedules-light.png" alt="The Schedules window with three schedules: one on weekdays at 08:30, one from a cron expression and one paused.">
+</picture>
 
 ## Features
 
@@ -204,7 +235,7 @@ lib/assistant.js   assistant conversations
 tools/studio.js    command-line data tool (used by the assistant)
 assistant/         the assistant's instructions and skills
 public/            the editor (index.html, app.js, docs.js, panels.js, assistant.js, tour.js, style.css)
-docs/              documentation (Markdown, also shown in the app)
+docs/              documentation (Markdown, also shown in the app) and the README screenshots
 data/              workflows, schedules, run history, block workspaces, settings (not in Git)
 ```
 
